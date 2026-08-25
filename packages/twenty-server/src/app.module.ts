@@ -96,13 +96,19 @@ export class AppModule {
           serveStaticOptions: {
             setHeaders: (response, filePath) => {
               // Build outputs under assets/ carry a content hash in their
-              // file name, so they can be cached forever; everything else
-              // (index.html, manifest, icons) keeps the revalidation default.
+              // file name, so they can be cached forever. The document gets a
+              // short freshness window: near-instant repeat loads, while a
+              // deploy still propagates within a minute. Everything else
+              // (manifest, icons) keeps the revalidation default.
               if (filePath.includes(`${frontPath}/assets/`)) {
                 response.setHeader(
                   'Cache-Control',
                   'public, max-age=31536000, immutable',
                 );
+              } else if (
+                filePath.startsWith(`${frontPath}/index.html`)
+              ) {
+                response.setHeader('Cache-Control', 'public, max-age=60');
               }
             },
           },
