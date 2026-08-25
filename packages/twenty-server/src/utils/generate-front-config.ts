@@ -40,7 +40,10 @@ export function generateFrontConfig(): void {
         params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
       }),
     );
-    fs.writeFileSync(`${indexPath}.gz`, zlib.gzipSync(indexContent, { level: 9 }));
+    fs.writeFileSync(
+      `${indexPath}.gz`,
+      zlib.gzipSync(indexContent, { level: 9 }),
+    );
   } catch {
     // oxlint-disable-next-line no-console
     console.log(

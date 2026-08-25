@@ -105,9 +105,7 @@ export class AppModule {
                   'Cache-Control',
                   'public, max-age=31536000, immutable',
                 );
-              } else if (
-                filePath.startsWith(`${frontPath}/index.html`)
-              ) {
+              } else if (filePath.startsWith(`${frontPath}/index.html`)) {
                 response.setHeader('Cache-Control', 'public, max-age=60');
               }
             },

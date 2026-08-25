@@ -7,12 +7,8 @@ import { type WelcomeHalftoneController } from '@/onboarding/components/WelcomeO
 // the boot bundle; they are fetched only when the animation actually mounts.
 const importHalftoneControllers = () =>
   Promise.all([
-    import(
-      '@/onboarding/components/WelcomeOverlay/createWelcomeHalftoneWorkerController'
-    ),
-    import(
-      '@/onboarding/components/WelcomeOverlay/createWelcomeHalftoneMainThreadController'
-    ),
+    import('@/onboarding/components/WelcomeOverlay/createWelcomeHalftoneWorkerController'),
+    import('@/onboarding/components/WelcomeOverlay/createWelcomeHalftoneMainThreadController'),
   ]);
 
 type WelcomeHalftoneCanvasEffectProps = {

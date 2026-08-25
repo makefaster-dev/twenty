@@ -12,15 +12,17 @@ import { type EngineComponentKey } from '~/generated-metadata/graphql';
 // (workflow diagram, exports, campaign composer, ...), which is far heavier
 // than boot needs: it is only rendered once a command actually runs.
 const EngineCommandComponent = lazy(() =>
-  import(
-    '@/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap'
-  ).then((module) => ({
-    default: ({
-      engineComponentKey,
-    }: {
-      engineComponentKey: EngineComponentKey;
-    }) => <>{module.ENGINE_COMPONENT_KEY_COMPONENT_MAP[engineComponentKey]}</>,
-  })),
+  import('@/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap').then(
+    (module) => ({
+      default: ({
+        engineComponentKey,
+      }: {
+        engineComponentKey: EngineComponentKey;
+      }) => (
+        <>{module.ENGINE_COMPONENT_KEY_COMPONENT_MAP[engineComponentKey]}</>
+      ),
+    }),
+  ),
 );
 
 export const CommandRunner = () => {
