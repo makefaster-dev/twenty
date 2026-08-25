@@ -79,11 +79,59 @@
           background-color: var(--theme-light-background-secondary);
         }
       }
+
+      /* Static twin of the sign-in heading so first paint does not wait for
+         the app bundle. Shown only for signed-out visitors on the auth
+         surface (see the boot-welcome script) and hidden as soon as React
+         mounts into #root. */
+      #boot-welcome {
+        display: none;
+        position: absolute;
+        top: calc(50% - 24px);
+        left: 0;
+        right: 0;
+        margin: 0;
+        text-align: center;
+        /* Rendered with the fallback font (the webfont is not loaded yet), so
+           it is sized marginally up to cover the app heading's box. */
+        font: 600 22px/26px Inter, sans-serif;
+        color: #333333;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        #boot-welcome {
+          color: #ebebeb;
+        }
+      }
+
+      html.boot-welcome-visible #root:empty ~ #boot-welcome {
+        display: block;
+      }
     </style>
+    <script>
+      try {
+        var bootPath = window.location.pathname;
+        var isAuthSurface = bootPath === '/' || bootPath === '/welcome';
+        var hasStoredSession = false;
+        try {
+          hasStoredSession = Boolean(
+            window.localStorage.getItem('tokenPairState'),
+          );
+        } catch (storageError) {
+          hasStoredSession = false;
+        }
+        if (isAuthSurface && !hasStoredSession) {
+          document.documentElement.classList.add('boot-welcome-visible');
+        }
+      } catch (bootWelcomeError) {
+        // First paint decoration only; never block boot on it.
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <div id="boot-welcome" aria-hidden="true">Welcome to your workspace</div>
     <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>
