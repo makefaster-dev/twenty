@@ -24,9 +24,12 @@ import { shouldCaptureException } from 'src/engine/utils/global-exception-handle
 import { AppModule } from './app.module';
 import './instrument';
 
+import { join } from 'path';
+
 import { settings } from './engine/constants/settings';
 import { enableValidationMetadataCache } from './utils/enable-validation-metadata-cache.util';
 import { generateFrontConfig } from './utils/generate-front-config';
+import { servePrecompressedFront } from './utils/serve-precompressed-front';
 
 const bootstrap = async () => {
   enableValidationMetadataCache();
@@ -100,6 +103,12 @@ const bootstrap = async () => {
   );
 
   generateFrontConfig();
+
+  const frontPath = join(__dirname, 'front');
+
+  if (fs.existsSync(frontPath)) {
+    app.use(servePrecompressedFront(frontPath));
+  }
 
   const keepAliveTimeout = twentyConfigService.get(
     'SERVER_KEEP_ALIVE_TIMEOUT_MS',

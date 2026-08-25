@@ -182,6 +182,9 @@ FROM twenty-server AS twenty
 
 COPY --chown=1000 --from=twenty-front-build /app/packages/twenty-front/build /app/packages/twenty-server/dist/front
 
+# Pre-generate .br/.gz siblings so text assets are served compressed
+RUN node /app/packages/twenty-server/scripts/precompress-front-assets.mjs /app/packages/twenty-server/dist/front
+
 LABEL org.opencontainers.image.description="Twenty image with backend and frontend."
 
 
