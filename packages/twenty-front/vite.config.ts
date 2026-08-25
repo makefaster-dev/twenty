@@ -143,6 +143,38 @@ export default defineConfig(({ mode }) => {
             }) as PluginOption,
           ]
         : []),
+      {
+        name: 'defer-shared-stylesheets',
+        apply: 'build',
+        transformIndexHtml: {
+          order: 'post',
+          handler: (html: string) => {
+            // First paint only needs the critical CSS inlined in index.html;
+            // the bundled stylesheets are for the app shell, which mounts
+            // long after them even when they load asynchronously. Loading
+            // them with a non-matching media type keeps them off the
+            // render-blocking critical path.
+            const stylesheetLinks: string[] = [];
+            const deferredHtml = html.replace(
+              /<link rel="stylesheet"([^>]*)>/g,
+              (stylesheetTag, attributes: string) => {
+                stylesheetLinks.push(stylesheetTag);
+
+                return `<link rel="stylesheet"${attributes} media="print" onload="this.media='all';this.onload=null;">`;
+              },
+            );
+
+            if (stylesheetLinks.length === 0) {
+              return html;
+            }
+
+            return deferredHtml.replace(
+              '</head>',
+              `<noscript>${stylesheetLinks.join('')}</noscript></head>`,
+            );
+          },
+        },
+      } as PluginOption,
     ],
 
     optimizeDeps: {

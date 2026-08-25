@@ -10,7 +10,6 @@ import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
 import { LazyRoute } from '@/app/components/LazyRoute';
-import { SettingsRoutes } from '@/app/components/SettingsRoutes';
 import { WorkspaceAppProviders } from '@/app/components/WorkspaceAppProviders';
 import { VerifyEmail } from '@/auth/components/VerifyEmail';
 import { MinimalMetadataGate } from '@/metadata-store/components/MinimalMetadataGate';
@@ -23,10 +22,31 @@ import { OnboardingTransitionOutlet } from '@/onboarding/components/OnboardingTr
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 import { AuthFlowLayout } from '@/ui/layout/page/components/AuthFlowLayout';
 import { BlankLayout } from '@/ui/layout/page/components/BlankLayout';
-import { DefaultLayout } from '@/ui/layout/page/components/DefaultLayout';
-import { MainAppLayoutWithSidePanel } from '@/ui/layout/page/components/MainAppLayoutWithSidePanel';
 import { Verify } from '~/pages/onboarding/Verify';
 import { lazyWithPreload } from '~/utils/lazyWithPreload';
+
+// The authenticated app shell is heavy (navigation, command menu, settings
+// tree). Loading it lazily keeps it off the boot bundle for visitors who land
+// on the auth surfaces, where none of it renders.
+const SettingsRoutes = lazy(() =>
+  import('@/app/components/SettingsRoutes').then((module) => ({
+    default: module.SettingsRoutes,
+  })),
+);
+
+const DefaultLayout = lazy(() =>
+  import('@/ui/layout/page/components/DefaultLayout').then((module) => ({
+    default: module.DefaultLayout,
+  })),
+);
+
+const MainAppLayoutWithSidePanel = lazy(() =>
+  import('@/ui/layout/page/components/MainAppLayoutWithSidePanel').then(
+    (module) => ({
+      default: module.MainAppLayoutWithSidePanel,
+    }),
+  ),
+);
 
 const WorkflowCoreIndexPage = lazy(() =>
   import('~/pages/object-core/WorkflowCoreIndexPage').then((module) => ({
@@ -166,8 +186,20 @@ const createWorkspaceAppRouter = ({
         loader={async () => Promise.resolve(null)}
       >
         <Route element={<MinimalMetadataGate />}>
-          <Route element={<DefaultLayout />}>
-            <Route element={<MainAppLayoutWithSidePanel />}>
+          <Route
+            element={
+              <LazyRoute fallback={null}>
+                <DefaultLayout />
+              </LazyRoute>
+            }
+          >
+            <Route
+              element={
+                <LazyRoute fallback={null}>
+                  <MainAppLayoutWithSidePanel />
+                </LazyRoute>
+              }
+            >
               {isWorkflowCoreIndexPageEnabled && (
                 <Route
                   path={AppPath.WorkflowCoreIndexPage}
@@ -225,10 +257,12 @@ const createWorkspaceAppRouter = ({
               <Route
                 path={AppPath.SettingsCatchAll}
                 element={
-                  <SettingsRoutes
-                    isFunctionSettingsEnabled={isFunctionSettingsEnabled}
-                    isAdminPageEnabled={isAdminPageEnabled}
-                  />
+                  <LazyRoute>
+                    <SettingsRoutes
+                      isFunctionSettingsEnabled={isFunctionSettingsEnabled}
+                      isAdminPageEnabled={isAdminPageEnabled}
+                    />
+                  </LazyRoute>
                 }
               />
               <Route

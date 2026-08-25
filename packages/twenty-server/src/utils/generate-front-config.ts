@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import * as zlib from 'zlib';
 
 import { config } from 'dotenv';
 config({
@@ -30,6 +31,19 @@ export function generateFrontConfig(): void {
     );
 
     fs.writeFileSync(indexPath, indexContent, 'utf8');
+
+    // The precompressed siblings must be rebuilt from the rewritten document,
+    // or the compressed variants would serve the stale build-time config.
+    fs.writeFileSync(
+      `${indexPath}.br`,
+      zlib.brotliCompressSync(indexContent, {
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
+      }),
+    );
+    fs.writeFileSync(
+      `${indexPath}.gz`,
+      zlib.gzipSync(indexContent, { level: 9 }),
+    );
   } catch {
     // oxlint-disable-next-line no-console
     console.log(
